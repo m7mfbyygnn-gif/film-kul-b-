@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Film Kulübü Ekspresi – Bilet Satış</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef1f4; --ink:#1c2630; --muted:#5d6b78; --card:#ffffff; --line:#d3dae1; --brand:#0f4c81; --brandink:#ffffff; --field:#ffffff;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#10161c;--ink:#e6ebf0;--muted:#9aa8b5;--card:#19222b;--line:#2d3945;--brand:#4a90d9;--brandink:#0b1218;--field:#10161c}
+}
+:root[data-theme="dark"]{--bg:#10161c;--ink:#e6ebf0;--muted:#9aa8b5;--card:#19222b;--line:#2d3945;--brand:#4a90d9;--brandink:#0b1218;--field:#10161c}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header.top{background:var(--brand);color:var(--brandink);padding:.85rem 1.25rem}
+header.top div{max-width:32rem;margin:0 auto;font-weight:600;font-size:1.05rem}
+header.top span{font-weight:400;opacity:.85;margin-left:.4rem}
+main{max-width:32rem;margin:0 auto;padding:1.25rem 1.25rem 3rem}
+.steps{display:flex;gap:.4rem;font-size:.82rem;color:var(--muted);margin:0 0 1rem}
+.steps span{flex:1;padding-bottom:.4rem;border-bottom:3px solid var(--line)}
+.steps span.on{color:var(--ink);font-weight:600;border-color:var(--brand)}
+h1{font:600 1.4rem/1.25 "IBM Plex Sans",sans-serif;margin:0 0 .75rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.1rem;margin-bottom:1rem}
+.trip{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;font-size:.95rem}
+.trip b{font-weight:600}.trip .m{color:var(--muted)}
+label{display:block;font-weight:500;font-size:.92rem;margin:0 0 .3rem}
+input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:.7rem .8rem;margin-bottom:1rem}
+input:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button{font:600 1rem "IBM Plex Sans",sans-serif;background:var(--brand);color:var(--brandink);border:0;border-radius:4px;padding:.85rem 1.2rem;width:100%;cursor:pointer}
+.err{color:#c0392b;font-weight:500;min-height:1.4em;margin:-.5rem 0 .5rem;font-size:.92rem}
+.hide{display:none}
+.sum{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:.8rem;margin:.2rem 0 1rem;font-weight:600}
+.fine{font-size:.82rem;color:var(--muted);margin:0 0 1rem}
+
+/* ticket */
+.ticket{--paper:#fcfcf9;--tink:#15181b;background:var(--paper);color:var(--tink);font:500 .9rem/1.45 "IBM Plex Mono",ui-monospace,monospace;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.12);padding:1.2rem 1.2rem 1rem;position:relative;max-width:26rem;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ticket .brand{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--tink);padding-bottom:.5rem;margin-bottom:.7rem}
+.ticket .brand b{font-size:1rem;font-weight:600;letter-spacing:.02em}
+.ticket .brand span{font-size:.72rem}
+.route{display:flex;justify-content:space-between;align-items:center;margin:.2rem 0 .6rem;font-weight:600}
+.route i{font-style:normal;flex:1;text-align:center;letter-spacing:-.1em;overflow:hidden;white-space:nowrap}
+.when{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:.8rem}
+.when .d{font-size:1.15rem;font-weight:600}
+.when .t{font-size:1.6rem;font-weight:600;line-height:1}
+.row{display:flex;justify-content:space-between;gap:1rem;padding:.28rem 0;border-bottom:1px dotted #8a8f94}
+.row span{color:#4b5157}
+.row b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.perf{height:0;border-top:2px dashed #7b8084;margin:.9rem -1.2rem .9rem;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.perf::before{left:-8px}.perf::after{right:-8px}
+.codes{display:flex;gap:1rem;align-items:center}
+.codes svg{width:104px;height:104px;flex:none;shape-rendering:crispEdges}
+.bars{flex:1;height:88px;background:repeating-linear-gradient(90deg,#15181b 0 2px,transparent 2px 4px,#15181b 4px 5px,transparent 5px 8px,#15181b 8px 11px,transparent 11px 12px,#15181b 12px 13px,transparent 13px 16px)}
+.ticket .legal{font-size:.68rem;color:#4b5157;margin-top:.8rem;line-height:1.35}
+.ticket .pnr{text-align:center;font-size:.78rem;margin-top:.4rem;letter-spacing:.12em}
+.note{color:var(--muted);margin:0 0 1rem}
+.send{display:block;text-align:center;text-decoration:none;font:600 1rem "IBM Plex Sans",sans-serif;background:var(--brand);color:var(--brandink);border-radius:4px;padding:.85rem 1.2rem;margin:0 0 1.25rem}
+.send:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media print{
+  html,body{background:#fff}
+  header.top,.steps,.note,.send{display:none!important}
+  main>*:not(#s3){display:none!important}
+  .ticket{box-shadow:none;border:1px solid #000}
+  .perf::before,.perf::after{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top"><div>Film Kulübü Ekspresi<span>Bilet Satış</span></div></header>
+<main>
+  <div class="steps" id="steps"><span class="on">Yolcu bilgileri</span><span>Ödeme</span><span>Biletiniz</span></div>
+
+  <section id="s1">
+    <h1>Yolcu bilgileri</h1>
+    <div class="card trip">
+      <b>Film Kulübü → Toplantı</b><b>Tam</b>
+      <span class="m">18 Aralık 2026, Cuma</span><span class="m">20.30</span>
+    </div>
+    <div class="card">
+      <label for="ad">Ad</label>
+      <input id="ad" autocomplete="given-name">
+      <label for="soyad">Soyad</label>
+      <input id="soyad" autocomplete="family-name">
+      <div class="err" id="e1" role="alert"></div>
+      <button id="b1" type="button">Ödemeye geç</button>
+    </div>
+  </section>
+
+  <section id="s2" class="hide">
+    <h1>Ödeme</h1>
+    <div class="card">
+      <div class="trip"><b>1 × Film Kulübü Ekspresi, Tam</b><b>1 çocukluk aşkı</b></div>
+      <div class="sum"><span>Ödenecek tutar</span><span>1 çocukluk aşkı</span></div>
+      <label for="ask">Çocukluk aşkınızın adı</label>
+      <input id="ask" autocomplete="off">
+      <p class="fine">Ödeme birimimiz para değil, çocukluk aşkınızın adıdır. Bilet bilgileriniz, biletinizi basıp size vermesi için kulüp sorumlusuna iletilir.</p>
+      <div class="err" id="e2" role="alert"></div>
+      <button id="b2" type="button">Ödemeyi tamamla</button>
+    </div>
+  </section>
+
+  <section id="s3" class="hide">
+    <h1>Biletiniz hazır</h1>
+    <p class="note">Son adım: bilgilerinizi aşağıdaki düğmeyle kulüp sorumlusuna e-postayla gönderin, biletinizi 18 Aralık’ta basılı olarak size verelim.</p>
+    <a class="send" id="send" href="#" target="_blank" rel="noopener">Bilgilerimi gönder</a>
+    <div class="ticket" id="ticket">
+      <div class="brand"><b>FİLM KULÜBÜ EKSPRESİ</b><span>E-BİLET</span></div>
+      <div class="route"><span>FİLM KULÜBÜ</span><i>- - - - - - - - ›</i><span>TOPLANTI</span></div>
+      <div class="when"><div class="d">18.12.2026</div><div class="t">20.30</div></div>
+      <div class="row"><span>YOLCU</span><b id="tn"></b></div>
+      <div class="row"><span>TREN</span><b>FKE 1812</b></div>
+      <div class="row"><span>VAGON / KOLTUK</span><b><span id="tv" style="color:inherit"></span> / <span id="tk" style="color:inherit"></span></b></div>
+      <div class="row"><span>BİLET TÜRÜ</span><b>TAM</b></div>
+      <div class="row"><span>ÜCRET</span><b>1 ÇOCUKLUK AŞKI</b></div>
+      <div class="row"><span>ÖDEME</span><b id="tpay"></b></div>
+      <div class="perf"></div>
+      <div class="codes"><div id="qr"></div><div class="bars" aria-hidden="true"></div></div>
+      <div class="pnr" id="pnr"></div>
+      <div class="legal">Bu bilet kişiye özeldir ve yalnızca belirtilen sefer için geçerlidir. Biniş sırasında görevliye ibraz ediniz. İade ve değişiklik yapılamaz.</div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function show(n){
+    ["s1","s2","s3"].forEach(function(s){$(s).classList.toggle("hide",s!=="s"+n)});
+    var sp=$("steps").children;for(var i=0;i<3;i++)sp[i].classList.toggle("on",i===n-1);
+    window.scrollTo(0,0);
+  }
+  function qr(seed){
+    var N=25,s=seed,cells="",x,y;
+    function rnd(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}
+    function finder(x,y){return (x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8)}
+    function fv(x,y){
+      var ox=x<8?0:N-8,oy=y<8?0:N-8,a=x-ox,b=y-oy;
+      if(a>6||b>6)return 0;
+      if(a===0||a===6||b===0||b===6)return 1;
+      return (a>=2&&a<=4&&b>=2&&b<=4)?1:0;
+    }
+    for(y=0;y<N;y++)for(x=0;x<N;x++){
+      var on=finder(x,y)?fv(x,y):(rnd()>0.5?1:0);
+      if(on)cells+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>';
+    }
+    return '<svg viewBox="-1 -1 '+(N+2)+' '+(N+2)+'" xmlns="http://www.w3.org/2000/svg" fill="#15181b" aria-hidden="true"><rect x="-1" y="-1" width="'+(N+2)+'" height="'+(N+2)+'" fill="#fff"/>'+cells+'</svg>';
+  }
+  var ad="",soyad="";
+  $("b1").onclick=function(){
+    ad=$("ad").value.trim();soyad=$("soyad").value.trim();
+    if(!ad||!soyad){$("e1").textContent="Ad ve soyadı birlikte yazın.";return}
+    $("e1").textContent="";show(2);$("ask").focus();
+  };
+  $("b2").onclick=function(){
+    var ask=$("ask").value.trim();
+    if(!ask){$("e2").textContent="Ödeme için bir isim yazmanız gerekiyor.";return}
+    $("e2").textContent="";
+    var no=100000+Math.floor(Math.random()*900000);
+    $("tn").textContent=(ad+" "+soyad).toLocaleUpperCase("tr-TR");
+    $("tv").textContent=String(1+Math.floor(Math.random()*8));
+    $("tk").textContent=String(1+Math.floor(Math.random()*40));
+    $("pnr").textContent="PNR FKE"+no;
+    $("tpay").textContent=ask.toLocaleUpperCase("tr-TR");
+    $("qr").innerHTML=qr(no);
+    var body="Ad Soyad: "+ad+" "+soyad+"\nÖdeme (çocukluk aşkı): "+ask+"\nBilet no: FKE"+no+"\nVagon / Koltuk: "+$("tv").textContent+" / "+$("tk").textContent;
+    $("send").href="mailto:dudurabiabasturk@gmail.com?subject="+encodeURIComponent("Film Kulübü Ekspresi bileti – "+ad+" "+soyad)+"&body="+encodeURIComponent(body);
+    show(3);
+  };
+})();
+</script>
+</body>
+</html>
